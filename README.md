@@ -2,7 +2,7 @@
 
 An NLP-powered stock screener that analyzes financial news headlines to score stocks by sentiment signal strength — surfacing bullish and bearish opportunities before they fully show up in price.
 
-**Live demo:** [yourusername.github.io/sentiment-stock-screener](https://yourusername.github.io/sentiment-stock-screener)
+**Live demo:** [lystonmcnear.github.io/sentiment-stock-screener](https://lystonmcnear.github.io/sentiment-stock-screener)
 
 ## Features
 
