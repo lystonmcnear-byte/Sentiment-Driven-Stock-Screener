@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentiment Stock Screener</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-icon">&#9650;</span>
+        <span class="logo-text">SentimentIQ</span>
+      </div>
+      <nav class="site-nav">
+        <a href="#screener">Screener</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">NLP-powered stock analysis</div>
+      <h1 class="hero-title">Find stocks before<br /><span class="accent">the market moves</span></h1>
+      <p class="hero-sub">Machine learning sentiment analysis across thousands of financial headlines — surfacing bullish and bearish signals before they show up in price.</p>
+      <a href="#screener" class="btn-primary">Launch screener &darr;</a>
+    </div>
+  </section>
+
+  <main id="screener" class="container section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Market sentiment screener</h2>
+        <p class="section-sub">Scan stocks and filter by NLP sentiment signal. Click any row to see headlines and trend.</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search ticker or company..." oninput="filterTable()" aria-label="Search stocks" />
+      </div>
+      <select id="sectorFilter" onchange="filterTable()" aria-label="Filter by sector">
+        <option value="">All sectors</option>
+        <option value="Tech">Tech</option>
+        <option value="Finance">Finance</option>
+        <option value="Healthcare">Healthcare</option>
+        <option value="Energy">Energy</option>
+        <option value="Consumer">Consumer</option>
+      </select>
+      <select id="sentimentFilter" onchange="filterTable()" aria-label="Filter by sentiment">
+        <option value="">All sentiment</option>
+        <option value="Bullish">Bullish</option>
+        <option value="Neutral">Neutral</option>
+        <option value="Bearish">Bearish</option>
+      </select>
+      <button class="btn-scan" onclick="runScan()" id="scanBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Scan market
+      </button>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Stocks scanned</div><div class="kpi-value" id="kpiTotal">—</div></div>
+      <div class="kpi"><div class="kpi-label">Bullish signals</div><div class="kpi-value green" id="kpiBull">—</div></div>
+      <div class="kpi"><div class="kpi-label">Bearish signals</div><div class="kpi-value red" id="kpiBear">—</div></div>
+      <div class="kpi"><div class="kpi-label">Avg sentiment score</div><div class="kpi-value" id="kpiAvg">—</div></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card table-card">
+        <div class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          Screener results
+        </div>
+        <div id="tableWrap">
+          <div class="empty-state">
+            <div class="empty-icon">&#127941;</div>
+            <div>Click "Scan market" to run NLP sentiment analysis</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <div class="card-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4"/><path d="M2 14h10"/><path d="M2 10h6"/><path d="M2 18h4"/></svg>
+            <span id="newsTitle">Latest headlines</span>
+          </div>
+          <div id="newsWrap">
+            <div class="empty-state small">Select a stock to see headlines</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            7-day sentiment trend &mdash; <span class="muted" id="chartTicker">none selected</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trendChart" role="img" aria-label="7-day sentiment trend for selected stock">Select a stock to view trend data.</canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card signal-card">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        NLP signal breakdown &mdash; <span class="muted" id="sigTicker">none selected</span>
+      </div>
+      <div id="signalWrap">
+        <div class="empty-state small">Select a stock to view its full signal breakdown</div>
+      </div>
+    </div>
+  </main>
+
+  <section id="how-it-works" class="how-section">
+    <div class="container">
+      <h2 class="section-title">How the NLP pipeline works</h2>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h4>News ingestion</h4>
+          <p>Financial headlines are pulled in real time from sources like Reuters, Bloomberg, WSJ, and FT via the NewsAPI.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h4>Sentiment classification</h4>
+          <p>Each headline is passed through a FinBERT model fine-tuned on financial text to classify it as bullish, neutral, or bearish.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h4>Signal aggregation</h4>
+          <p>Headline scores are weighted by source credibility and recency, then combined with price momentum to produce a composite score.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h4>Screener output</h4>
+          <p>Stocks are ranked 0–100 by composite sentiment and flagged as Bullish, Neutral, or Bearish for fast decision-making.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Built with HTML, CSS &amp; JavaScript &mdash; no frameworks</span>
+      <span>SentimentIQ &copy; 2025 &mdash; For educational purposes only. Not financial advice.</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
